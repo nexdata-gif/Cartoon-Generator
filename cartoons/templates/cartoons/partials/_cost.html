@@ -1,0 +1,7 @@
+<a href="{% url 'costs' %}" class="cost-meter cost-{{ cost.level }}" id="cost-meter"{% if oob %} hx-swap-oob="true"{% endif %} title="Estimated Gemini spend this calendar month · {{ hour_used }}/{{ hour_limit }} images in the last hour">
+  <span class="cost-label">This month</span>
+  <strong>${{ cost.spent|floatformat:2 }}</strong>
+  <span class="muted">/ ${{ cost.budget|floatformat:0 }}</span>
+  {% if cost.level == "over" %}<span class="pill pill-red">Budget hit</span>{% elif cost.level == "warn" %}<span class="pill pill-amber">Near limit</span>{% endif %}
+  <span class="muted small">· {{ hour_used }}/{{ hour_limit }} hr</span>
+</a>

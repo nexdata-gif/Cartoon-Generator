@@ -1,0 +1,4 @@
+Django==5.2.19
+google-genai==3.6.1
+python-dotenv==1.2.4
+pillow==12.3.0

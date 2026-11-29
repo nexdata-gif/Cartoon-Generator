@@ -1,0 +1,10 @@
+<nav class="session-list" id="sidebar-list"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for s in sessions %}
+    <a href="{% url 'chat' s.pk %}" class="session-link{% if current and s.pk == current.pk %} active{% endif %}" title="{{ s.title }}">
+      <span class="session-title">{{ s.title }}</span>
+      <span class="session-date">{{ s.updated_at|date:"M j" }}</span>
+    </a>
+  {% empty %}
+    <p class="muted small pad">No chats yet.</p>
+  {% endfor %}
+</nav>

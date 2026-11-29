@@ -1,0 +1,42 @@
+{% extends "cartoons/base.html" %}
+{% block title %}Cost log · Cartoon Generator{% endblock %}
+{% block heading %}Cost log{% endblock %}
+{% block content %}
+<section class="page">
+  <h2>This month (since {{ month_start|date:"M j" }})</h2>
+  <p>Estimated spend: <strong>${{ cost.spent|floatformat:2 }}</strong> of ${{ cost.budget|floatformat:2 }} budget ({{ hour_used }}/{{ hour_limit }} images in the last hour).</p>
+  <table class="table">
+    <thead><tr><th>Model</th><th>Images</th><th>Est. cost</th></tr></thead>
+    <tbody>
+      {% for model, row in by_model.items %}
+        <tr><td>{{ model }}</td><td>{{ row.count }}</td><td>${{ row.cost|floatformat:3 }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="muted">Nothing generated yet this month.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Last 500 images</h2>
+  <table class="table">
+    <thead><tr><th>#</th><th></th><th>When</th><th>Model</th><th>Style</th><th>Edit of</th><th>Source</th><th>Est. cost</th><th>Prompt</th></tr></thead>
+    <tbody>
+      {% for g in gens %}
+        <tr>
+          <td>{{ g.pk }}</td>
+          <td>{% if g.image %}<a href="{{ g.image.url }}" target="_blank"><img class="thumb" src="{{ g.image.url }}" alt=""></a>{% endif %}</td>
+          <td class="nowrap">{{ g.created_at|date:"M j, g:i a" }}</td>
+          <td>{{ g.model_name }}</td>
+          <td>{{ g.style_name|default:"—" }}</td>
+          <td>{% if g.parent_id %}#{{ g.parent_id }}{% else %}—{% endif %}</td>
+          <td>{{ g.get_source_display }}</td>
+          <td>${{ g.estimated_cost|floatformat:3 }}</td>
+          <td class="prompt-cell">{% if g.session %}<a href="{% url 'chat' g.session.pk %}#gen-{{ g.pk }}">{{ g.user_prompt|truncatechars:90 }}</a>{% else %}{{ g.user_prompt|truncatechars:90 }}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="muted">No images yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">Estimates use the per-image prices in <code>config/settings.py → GEMINI_MODELS</code>. Your real bill is in Google AI Studio → Billing. A plain-text copy of every charge is also written to <code>logs/costs.log</code>.</p>
+</section>
+{% endblock %}

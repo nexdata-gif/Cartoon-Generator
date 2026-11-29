@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cartoon Generator{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✒️</text></svg>">
+  <link rel="stylesheet" href="{% static 'cartoons/app.css' %}">
+  <script src="{% static 'cartoons/htmx.min.js' %}" defer></script>
+  <script src="{% static 'cartoons/app.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="{% url 'index' %}">✒️ Cartoon Generator</a>
+        <a class="btn btn-new" href="{% url 'new_chat' %}">+ New chat</a>
+      </div>
+      {% include "cartoons/partials/_sidebar.html" %}
+      <div class="sidebar-foot">
+        <a href="{% url 'costs' %}">Cost log</a> · <a href="/admin/cartoons/stylelane/">Style lanes</a>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-only" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu">☰</button>
+        <div class="topbar-title" id="topbar-title">{% block heading %}{% endblock %}</div>
+        {% include "cartoons/partials/_cost.html" %}
+      </header>
+      {% if not has_key %}
+        <div class="banner banner-error">
+          No Gemini API key found. Add <code>GEMINI_API_KEY=…</code> to the <code>.env</code> file in the project folder and restart the server. See README → "Get a Gemini API key".
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

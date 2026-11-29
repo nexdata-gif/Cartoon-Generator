@@ -1,0 +1,66 @@
+{% extends "cartoons/base.html" %}
+{% block title %}{{ current.title }} · Cartoon Generator{% endblock %}
+{% block heading %}{{ current.title }}{% endblock %}
+{% block content %}
+<section class="chat" id="chat-scroll">
+  <div class="messages" id="messages">
+    {% if not messages %}
+      <div class="welcome" id="welcome">
+        <h2>What should we draw?</h2>
+        <p class="muted">Pick a style lane, describe the scene, hit Send. Reply to any image with <em>Edit</em> to fix it.</p>
+        <button type="button" class="btn btn-ghost" data-fill="A tech CEO in a black leather jacket dragging a wooden cart labeled 'AMERICA'S RETIREMENT SAVINGS' full of golden eggs toward a cliff edge, panicked savers gripping the cart.">Try an example</button>
+      </div>
+    {% endif %}
+    {% for m in messages %}{% include "cartoons/partials/_message.html" %}{% endfor %}
+  </div>
+  <div id="thinking" class="thinking htmx-indicator">
+    <div class="avatar">✒️</div>
+    <div class="bubble bubble-bot"><span class="dots"><i></i><i></i><i></i></span> Drawing… Fast takes ~10–20s, Quality ~30–60s, 4 variants run in parallel.</div>
+  </div>
+</section>
+
+<form id="composer" class="composer"
+      hx-post="{% url 'generate' %}" hx-target="#messages" hx-swap="beforeend"
+      hx-encoding="multipart/form-data" hx-indicator="#thinking" hx-disabled-elt="#send-btn">
+  {% csrf_token %}
+  <input type="hidden" name="session_id" value="{{ current.pk }}">
+  <input type="hidden" name="parent_id" id="parent_id">
+  <input type="hidden" name="reference_generation_id" id="ref_gen_id">
+
+  <div class="controls">
+    <label>Style
+      <select name="style" id="style-select" data-remember>
+        <option value="">— No style lane —</option>
+        {% for lane in lanes %}
+          <option value="{{ lane.pk }}"{% if forloop.first %} selected{% endif %}>{{ lane.name }}{% with n=lane.references.all|length %}{% if n %} ({{ n }} ref{{ n|pluralize }}){% endif %}{% endwith %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Model
+      <select name="model" id="model-select" data-remember>
+        {% for key, cfg in models.items %}
+          <option value="{{ key }}"{% if key == default_model %} selected{% endif %}>{{ cfg.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Size
+      <select name="size" id="size-select" data-remember>
+        {% for key, cfg in sizes.items %}
+          <option value="{{ key }}"{% if key == default_size %} selected{% endif %}>{{ cfg.label }} ({{ cfg.aspect_ratio }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="variants" value="4" id="variants-check" data-remember> 4 variants</label>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="input-row">
+    <label class="icon-btn upload" title="Attach a reference image (style example or character)">
+      📎<input type="file" name="reference_image" id="file-input" accept="image/png,image/jpeg,image/webp" hidden>
+    </label>
+    <textarea name="prompt" id="prompt" rows="1" placeholder="Describe the cartoon… (Enter to send, Shift+Enter for a new line)" required></textarea>
+    <button type="submit" class="btn btn-send" id="send-btn">Send</button>
+  </div>
+</form>
+{% endblock %}

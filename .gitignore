@@ -1,0 +1,32 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+
+# --- Local data ---
+db.sqlite3
+db.sqlite3-journal
+media/*
+!media/style_refs/
+media/style_refs/*
+!media/style_refs/.gitkeep
+logs/*
+!logs/.gitkeep
+staticfiles/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,52 @@
+{% if m.role == "user" %}
+<div class="row row-user" id="msg-{{ m.pk }}">
+  <div class="bubble bubble-user">
+    {% if m.parent_generation %}
+      <div class="ctx-chip">
+        {% if m.parent_generation.image %}<img src="{{ m.parent_generation.image.url }}" alt="">{% endif %}
+        Editing image #{{ m.parent_generation.pk }}
+      </div>
+    {% endif %}
+    {% if m.reference_upload or m.reference_generation %}
+      <div class="ctx-chip">
+        {% if m.reference_upload %}<img src="{{ m.reference_upload.url }}" alt="">{% endif %}
+        {% if m.reference_generation and m.reference_generation.image %}<img src="{{ m.reference_generation.image.url }}" alt="">{% endif %}
+        Reference attached
+      </div>
+    {% endif %}
+    <div class="msg-text">{{ m.text|linebreaksbr }}</div>
+    <div class="meta">
+      {% if m.style %}{{ m.style.name }} · {% elif m.parent_generation %}edit · {% endif %}{{ m.model_name }}{% if m.variants == 4 %} · 4 variants{% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="row row-bot" id="msg-{{ m.pk }}">
+  <div class="avatar">✒️</div>
+  <div class="bubble bubble-bot">
+    {% if m.error %}
+      <div class="error-box"><strong>Couldn't draw that.</strong> {{ m.error }}</div>
+    {% else %}
+      {% with gens=m.generations.all %}
+      <div class="img-grid{% if gens|length > 1 %} multi{% endif %}">
+        {% for g in gens %}
+          <figure class="img-card" id="gen-{{ g.pk }}">
+            <a href="{{ g.image.url }}" target="_blank" rel="noopener"><img src="{{ g.image.url }}" alt="Cartoon #{{ g.pk }}" loading="lazy"></a>
+            <figcaption>
+              <span class="muted small">#{{ g.pk }} · {{ g.model_name }} · ~${{ g.estimated_cost|floatformat:3 }}</span>
+              <div class="actions">
+                <a class="act" href="{% url 'download' g.pk %}" title="Download PNG">⬇ PNG</a>
+                <button type="button" class="act" data-action="edit" data-id="{{ g.pk }}" data-thumb="{{ g.image.url }}" title="Reply to fix this image">✎ Edit</button>
+                <button type="button" class="act" hx-post="{% url 'regenerate' g.pk %}" hx-target="#messages" hx-swap="beforeend" hx-indicator="#thinking" hx-disabled-elt="this" title="Same prompt, new image">↻ Regenerate</button>
+                <button type="button" class="act" data-action="ref" data-id="{{ g.pk }}" data-thumb="{{ g.image.url }}" title="Attach to your next message as a reference">⧉ Use as reference</button>
+              </div>
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+      {% endwith %}
+      {% if m.text %}<div class="msg-text small muted">{{ m.text }}</div>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endif %}
